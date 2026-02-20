@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!--Ensures proper character encoding so text shows correctly-->
+
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <!-- Makeslayout responsive on mobiles-->
+    <title>Temperature Converter</title>
+    <!--browser tab title -->
+
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: lightgray;
+        margin: 0;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+      }
+      /* Centersapp on the page and applies basic global styling */
+
+      .box {
+        width: 520px;
+        background: white;
+        border-radius: 12px;
+
+        padding: 32px;
+        box-shadow: gray 0px 6px 20px;
+        text-align: center;
+      }
+      /* Creates a card-like container to visually groupconverter  */
+
+      h1 {
+        margin-bottom: 23px;
+        font-size: 31px;
+        font-weight: bold;
+        color: black;
+      }
+      /* Styles the main   heading for emphasis */
+
+      input,
+      select,
+      button {
+        width: 100%;
+        padding: 12px;
+        font-size: 16px;
+        border-radius: 5px;
+        margin-bottom: 11px;
+        box-sizing: border-box;
+      }
+      /* Makes sure size and space is same  for all form controls */
+
+      input,
+      select {
+        border: 2px solid gray;
+      }
+      /* visible input boundary */
+
+      select {
+        appearance: none;
+        background: none;
+      }
+      /* Removes default browser styling for similar appearance */
+
+      button {
+        font-size: 19px;
+        border: none;
+        border-radius: 8px;
+        background: blue;
+        color: white;
+        cursor: pointer;
+      }
+      /* Styles the convert button to make it prominent */
+
+      button:active {
+        transform: translateY(1px);
+      }
+      /* Adds visual feedback when the button is pressed*/
+
+      .result {
+        margin-top: 21px;
+        font-size: 17px;
+        color: black;
+      }
+      .error {
+        margin-top: 11px;
+        font-size: 15px;
+        color: red;
+      }
+      /* Separates and styles output messages for clarity */
+
+      @media (max-width: 560px) {
+        .box {
+          width: 92%;
+          padding: 22px;
+        }
+        h1 {
+          font-size: 27px;
+        }
+      }
+      /* Adjusts layout and text size for smaller displays   */
+    </style>
+  </head>
+
+  <body>
+    <div class="box" role="region" aria-label="Temperature converter">
+      <!-- Wraps the entire app &  improves accessibility for screen readers -->
+
+      <h1>Temperature Converter</h1>
+      <!-- Title explaining what it does -->
+
+      <input
+        id="tempInput"
+        type="text"
+        placeholder="Enter a number please"
+        required
+      />
+      <!-- Accepts the temperature numberfrom  user -->
+
+      <select id="mode" aria-label="Conversion mode">
+        <!-- Allows the user to choose which direction to convert  -->
+        <option value="c-to-f">Celsius to Fahrenheit</option>
+        <option value="f-to-c">Fahrenheit to Celsius</option>
+      </select>
+
+      <button id="button">Convert</button>
+      <!--Starts the temperature conversion -->
+
+      <div id="error" class="error" aria-live="polite"></div>
+      <!-- Displays validation errors-->
+      <div id="result" class="result" aria-live="polite"></div>
+      <!-- Displays the conversion result -->
+    </div>
+
+    <script>
+      const tempInput = document.getElementById("tempInput");
+      const modeSelect = document.getElementById("mode");
+
+      const button = document.getElementById("button");
+      const errorDiv = document.getElementById("error");
+      const resultDiv = document.getElementById("result");
+      /* Stores references to DOMelements so they can be reused easily */
+
+      function niceFormat(n) {
+        if (!isFinite(n)) return String(n);
+        return Number.isInteger(n) ? n.toString() : n.toFixed(2);
+      }
+      /* Formats numbers so results look good */
+
+      function celsiusToFahrenheit(c) {
+        return (c * 9) / 5 + 32;
+      }
+      function fahrenheitToCelsius(f) {
+        return ((f - 32) * 5) / 9;
+      }
+      /* Performs the actual temperature conversion maths */
+
+      function parseAndValidate(value) {
+        const num = Number(value.trim().replace(",", "."));
+        /* Handles potential comma input */
+
+        if (!value.trim())
+          return { ok: false, message: "Please enter a temperature number." };
+        /* Prevents empty submissions */
+
+        if (!isFinite(num))
+          return {
+            ok: false,
+            message: "Invalid number.Use digits like 36 or 36.5.",
+          };
+        /* Prevents non-numeric values */
+
+        return { ok: true, value: num };
+        /* Returns a valid number for conversion */
+      }
+
+      function convertTemperature() {
+        errorDiv.textContent = resultDiv.textContent = "";
+        /* Clears previous messages so output stays correct */
+
+        const parsed = parseAndValidate(tempInput.value);
+        /* Validates user  input before attempting conversion */
+
+        if (!parsed.ok) {
+          errorDiv.textContent = parsed.message;
+          return;
+        }
+        /*   Stops execution if input is invalid */
+
+        const n = parsed.value;
+        /* Extractsvalidated numeric value */
+
+        if (modeSelect.value === "c-to-f") {
+          resultDiv.textContent = `${niceFormat(n)} °C is ${niceFormat(celsiusToFahrenheit(n))} °F`;
+        } else {
+          resultDiv.textContent = `${niceFormat(n)} °F is ${niceFormat(fahrenheitToCelsius(n))} °C`;
+        }
+        /* Performs the selected conversion and displays answer */
+      }
+
+      button.addEventListener("click", convertTemperature);
+      /* Runs the conversion when the button ispressed */
+
+      tempInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          convertTemperature();
+        }
+      });
+      /* Allows pressing Enter to start conversion */
+
+      tempInput.addEventListener("input", () => {
+        if (errorDiv.textContent) errorDiv.textContent = "";
+      });
+      /* Clears errors as the user corrects theirinput */
+    </script>
+  </body>
+</html>
